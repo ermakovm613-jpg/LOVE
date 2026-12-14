@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#ff9fc9">
+<title>Тебе 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --env-w: min(78vw, 340px);
+    --env-h: calc(var(--env-w) * 0.68);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    font-family: 'Caveat', 'Segoe Script', 'Comic Sans MS', cursive;
+    background:
+      radial-gradient(circle at 20% 12%, rgba(255,255,255,.55), transparent 45%),
+      radial-gradient(circle at 85% 82%, rgba(255,255,255,.35), transparent 42%),
+      linear-gradient(160deg, #ffe6f2 0%, #ffc3de 40%, #ff9fc9 75%, #f47fb3 100%);
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* ================= СЛОЙ СЕРДЕЧЕК ================= */
+  .hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  .heart-wrap {
+    position: fixed;
+    bottom: -90px;
+    left: 0;
+    opacity: 0;
+    animation-name: rise;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+    will-change: transform, opacity;
+    pointer-events: none;
+  }
+
+  .heart {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: currentColor;
+    transform: rotate(-45deg);
+  }
+  .heart::before,
+  .heart::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: currentColor;
+    border-radius: 50%;
+  }
+  .heart::before { top: -50%; left: 0; }
+  .heart::after  { top: 0; left: 50%; }
+
+  @keyframes rise {
+    0%   { transform: translate(0, 0); opacity: 0; }
+    12%  { opacity: var(--peak, 1); }
+    50%  { transform: translate(var(--sway, 0px), -50vh); }
+    88%  { opacity: var(--peak, 1); }
+    100% { transform: translate(0, -115vh); opacity: 0; }
+  }
+
+  .heart-wrap.burst {
+    position: fixed;
+    bottom: auto;
+    animation-name: burst;
+    animation-timing-function: cubic-bezier(.15, .7, .3, 1);
+    animation-fill-mode: forwards;
+  }
+  @keyframes burst {
+    0%   { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+    15%  { opacity: 1; }
+    100% {
+      transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1) rotate(var(--br));
+      opacity: 0;
+    }
+  }
+
+  /* ================= СЦЕНА / КОНВЕРТ ================= */
+  .scene {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ЛЕНТА НАД КОНВЕРТОМ */
+  .love-tag {
+    margin-bottom: 22px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: clamp(13px, 3.4vw, 21px);
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #fff;
+    text-align: center;
+    background: linear-gradient(90deg, #ff4d7d, #ff8fb3, #ff4d7d);
+    background-size: 200% 100%;
+    box-shadow:
+      0 8px 22px -6px rgba(200, 30, 90, .55),
+      inset 0 1px 0 rgba(255,255,255,.55);
+    text-shadow: 0 1px 6px rgba(140, 0, 50, .35);
+    animation: tagShine 3s linear infinite, tagPulse 2.4s ease-in-out infinite;
+    transition: opacity .5s ease, transform .5s ease;
+    white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .love-tag.hide {
+    animation: none;
+    opacity: 0;
+    transform: translateY(-12px) scale(.92);
+    pointer-events: none;
+  }
+  @keyframes tagShine {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  @keyframes tagPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.04); }
+  }
+
+  .env-float {
+    perspective: 1200px;
+    cursor: pointer;
+    animation: bob 3.4s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-14px); }
+  }
+
+  .envelope {
+    position: relative;
+    width: var(--env-w);
+    height: var(--env-h);
+    transform-style: preserve-3d;
+    transition: transform .7s cubic-bezier(.34, 1.3, .64, 1), opacity .7s ease;
+  }
+
+  .env-float.gone .envelope {
+    transform: scale(.35) translateY(70px) rotate(-10deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .env-body {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 18px 34px -10px rgba(170, 25, 85, .55);
+  }
+
+  .env-back {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(165deg, #ffe0ee 0%, #ffb9d8 55%, #f79ec4 100%);
+  }
+
+  .env-bottom {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #ff9cc4 0%, #f7739f 100%);
+    clip-path: polygon(0 100%, 50% 50%, 100% 100%);
+  }
+
+  .env-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 56%;
+    background: linear-gradient(180deg, #ffcfe2 0%, #ff9ec6 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition: transform .8s cubic-bezier(.55, -.25, .7, .4);
+    z-index: 3;
+  }
+  .envelope.open .env-flap { transform: rotateX(-175deg); }
+
+  .seal {
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    width: calc(var(--env-w) * 0.14);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff7fa2 0%, #ef2f68 55%, #c8134a 100%);
+    box-shadow: 0 6px 14px rgba(170, 20, 70, .5),
+                inset 0 2px 5px rgba(255,255,255,.45),
+                inset 0 -3px 6px rgba(120, 0, 40, .3);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: calc(var(--env-w) * 0.065);
+    line-height: 1;
+    z-index: 5;
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .envelope.open .seal {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.4);
+  }
+
+  /* ================= ПОДСКАЗКА ================= */
+  .hint {
+    margin-top: 38px;
+    font-size: clamp(20px, 5vw, 27px);
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(200, 40, 100, .6);
+    white-space: nowrap;
+    animation: hint-pulse 1.8s ease-in-out infinite;
+    transition: opacity .5s ease;
+  }
+  .hint.hide {
+    animation: none;
+    opacity: 0;
+  }
+  @keyframes hint-pulse {
+    0%, 100% { transform: translateY(0); opacity: .95; }
+    50%      { transform: translateY(-8px); opacity: 1; }
+  }
+
+  /* ================= ПИСЬМО ================= */
+  .letter {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: min(88vw, 430px);
+    padding: clamp(28px, 6vw, 46px) clamp(20px, 5vw, 36px);
+    background: radial-gradient(circle at 50% 0%, #fffdf9 0%, #fff4ea 60%, #ffeede 100%);
+    border-radius: 20px;
+    box-shadow:
+      0 30px 80px -18px rgba(170, 40, 95, .55),
+      inset 0 0 0 1px rgba(255, 255, 255, .85),
+      0 0 60px rgba(255, 255, 255, .35);
+    text-align: center;
+    transform: translate(-50%, -46%) scale(.5) rotate(-6deg);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+    transition: opacity .7s ease, transform .8s cubic-bezier(.2, 1.4, .45, 1);
+  }
+
+  .letter.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    animation:
+      letterFloat 4.5s ease-in-out 0.9s infinite,
+      letterGlow 2.6s ease-in-out infinite;
+  }
+
+  @keyframes letterFloat {
+    0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+    50%      { transform: translate(-50%, -50%) translateY(-10px) scale(1.015) rotate(1deg); }
+  }
+
+  @keyframes letterGlow {
+    0%, 100% {
+      box-shadow:
+        0 30px 80px -18px rgba(170, 40, 95, .55),
+        inset 0 0 0 1px rgba(255, 255, 255, .85),
+        0 0 60px rgba(255, 255, 255, .35);
+    }
+    50% {
+      box-shadow:
+        0 34px 90px -16px rgba(255, 60, 120, .65),
+        inset 0 0 0 1px rgba(255, 255, 255, .95),
+        0 0 90px rgba(255, 180, 210, .65);
+    }
+  }
+
+  .letter-heart {
+    font-size: clamp(28px, 7vw, 36px);
+    color: #ff4d7d;
+    line-height: 1;
+    margin-bottom: 10px;
+    animation: beat 1.4s ease-in-out infinite;
+  }
+  .letter-heart.small {
+    font-size: clamp(20px, 5vw, 26px);
+    margin: 18px 0 0;
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.18); }
+  }
+
+  .l1 {
+    font-size: clamp(30px, 8vw, 44px);
+    font-weight: 700;
+    color: #d6295f;
+    line-height: 1.08;
+  }
+  .l2 {
+    font-size: clamp(22px, 5.6vw, 31px);
+    font-weight: 500;
+    color: #8a3a5c;
+    line-height: 1.25;
+    margin-top: 14px;
+  }
+
+  /* ================= ЗВЁЗДОЧКИ ВОКРУГ ПИСЬМА ================= */
+  .sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .sparkle {
+    position: absolute;
+    font-size: clamp(14px, 3vw, 22px);
+    color: #ffd86b;
+    text-shadow: 0 0 8px #fff, 0 0 16px #ff9dc0;
+    animation: twinkle 1.9s ease-in-out infinite;
+  }
+
+  .sparkle.s1 { top: -16px; left: -10px; animation-delay: 0s; }
+  .sparkle.s2 { top: -20px; right: 20px; animation-delay: .3s; }
+  .sparkle.s3 { top: 30px; right: -18px; animation-delay: .6s; }
+  .sparkle.s4 { bottom: 40px; right: -14px; animation-delay: .9s; }
+  .sparkle.s5 { bottom: -18px; right: 30px; animation-delay: 1.2s; }
+  .sparkle.s6 { bottom: -14px; left: 20px; animation-delay: 1.5s; }
+  .sparkle.s7 { bottom: 30px; left: -16px; animation-delay: 1.8s; }
+  .sparkle.s8 { top: 40px; left: -18px; animation-delay: 2.1s; }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); }
+    50%      { opacity: 1; transform: scale(1.1) rotate(25deg); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="hearts" id="hearts"></div>
+
+  <div class="scene">
+    <div class="love-tag" id="loveTag">ПИСЬМО ДЛЯ САМОЙ КРАСИВОЙ ЖЕНЫ</div>
+
+    <div class="env-float" id="env-float">
+      <div class="envelope" id="envelope">
+        <div class="env-body">
+          <div class="env-back"></div>
+          <div class="env-bottom"></div>
+        </div>
+        <div class="env-flap"></div>
+        <div class="seal">♥</div>
+      </div>
+    </div>
+
+    <p class="hint" id="hint">Нажми на письмо 💌</p>
+  </div>
+
+  <div class="letter" id="letter">
+    <div class="sparkles" aria-hidden="true">
+      <span class="sparkle s1">✦</span>
+      <span class="sparkle s2">✧</span>
+      <span class="sparkle s3">✦</span>
+      <span class="sparkle s4">✧</span>
+      <span class="sparkle s5">✦</span>
+      <span class="sparkle s6">✧</span>
+      <span class="sparkle s7">✦</span>
+      <span class="sparkle s8">✧</span>
+    </div>
+
+    <div class="letter-heart">♥</div>
+    <p class="l1">Я очень люблю тебя,<br>солнце</p>
+    <p class="l2">Ты самое ценное,<br>что у меня есть</p>
+    <div class="letter-heart small">♥</div>
+  </div>
+
+<script>
+  const heartsLayer = document.getElementById('hearts');
+  const envFloat    = document.getElementById('env-float');
+  const envelope    = document.getElementById('envelope');
+  const letter      = document.getElementById('letter');
+  const hint        = document.getElementById('hint');
+  const loveTag     = document.getElementById('loveTag');
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const COLORS = ['#ff5c8a', '#ff7aa8', '#ff9dc0', '#e8437a', '#ffb3cf', '#ff3d75'];
+
+  /* ---------- создание сердечка ---------- */
+  function spawnHeart({ bg = false } = {}) {
+    const wrap = document.createElement('div');
+    wrap.className = 'heart-wrap';
+
+    const size = bg ? rand(10, 22) : rand(16, 38);
+    wrap.style.width  = size + 'px';
+    wrap.style.height = size + 'px';
+    wrap.style.left   = rand(2, 95) + 'vw';
+    wrap.style.color  = COLORS[(Math.random() * COLORS.length) | 0];
+    wrap.style.setProperty('--sway', rand(-80, 80).toFixed(0) + 'px');
+    wrap.style.setProperty('--peak', bg ? '0.35' : '0.95');
+    wrap.style.animationDuration = (bg ? rand(14, 24) : rand(5, 10)) + 's';
+
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    wrap.appendChild(heart);
+
+    wrap.addEventListener('animationend', () => wrap.remove(), { once: true });
+    heartsLayer.appendChild(wrap);
+  }
+
+  /* ---------- разлёт сердечек при открытии ---------- */
+  function burst() {
+    for (let i = 0; i < 24; i++) {
+      const wrap = document.createElement('div');
+      wrap.className = 'heart-wrap burst';
+
+      const size = rand(14, 34);
+      wrap.style.width  = size + 'px';
+      wrap.style.height = size + 'px';
+      wrap.style.left   = '50%';
+      wrap.style.top    = '46%';
+      wrap.style.color  = COLORS[(Math.random() * COLORS.length) | 0];
+      wrap.style.animationDuration = rand(1, 1.8).toFixed(2) + 's';
+
+      const angle = rand(0, Math.PI * 2);
+      const dist  = rand(110, 330);
+      wrap.style.setProperty('--bx', (Math.cos(angle) * dist).toFixed(0) + 'px');
+      wrap.style.setProperty('--by', (Math.sin(angle) * dist - 70).toFixed(0) + 'px');
+      wrap.style.setProperty('--br', rand(-220, 220).toFixed(0) + 'deg');
+
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      wrap.appendChild(heart);
+
+      wrap.addEventListener('animationend', () => wrap.remove(), { once: true });
+      heartsLayer.appendChild(wrap);
+    }
+  }
+
+  /* ---------- фоновые сердечки с самого начала ---------- */
+  for (let i = 0; i < 7; i++) setTimeout(() => spawnHeart({ bg: true }), i * 700);
+  setInterval(() => spawnHeart({ bg: true }), 1100);
+
+  /* ---------- открытие письма ---------- */
+  let opened = false;
+
+  function openLetter() {
+    if (opened) return;
+    opened = true;
+
+    envelope.classList.add('open');
+    hint.classList.add('hide');
+    loveTag.classList.add('hide');
+
+    burst();
+    setTimeout(() => spawnHeart(), 250);
+    setTimeout(() => spawnHeart(), 600);
+
+    setTimeout(() => {
+      envFloat.classList.add('gone');
+      letter.classList.add('show');
+    }, 640);
+
+    setInterval(() => spawnHeart(), 380);
+  }
+
+  envFloat.addEventListener('click', openLetter);
+  envFloat.setAttribute('role', 'button');
+  envFloat.setAttribute('tabindex', '0');
+  envFloat.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLetter(); }
+  });
+</script>
+
+</body>
+</html>
